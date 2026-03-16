@@ -2,6 +2,17 @@
 import { ClockEntry, AwardRate } from "./types";
 import { DEFAULT_AWARD_RATES } from "./mock-data";
 
+export function generateId(): string {
+  if (typeof crypto !== "undefined" && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+  // Fallback for non-secure contexts (HTTP over LAN)
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+  });
+}
+
 const ENTRIES_KEY = "payroll_clock_entries";
 const RATES_KEY = "payroll_award_rates";
 
@@ -48,7 +59,7 @@ export function clockIn(
   photoDataUrl: string | null
 ): ClockEntry {
   const entry: ClockEntry = {
-    id: crypto.randomUUID(),
+    id: generateId(),
     employeeId,
     employeeName,
     clockedInAt: new Date().toISOString(),

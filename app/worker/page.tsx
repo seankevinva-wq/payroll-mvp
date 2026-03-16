@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { EMPLOYEES } from "@/lib/mock-data";
-import { formatDuration, formatTime, clockIn as lsClockIn, clockOut as lsClockOut, getActiveEntry as lsGetActiveEntry } from "@/lib/store";
+import { formatDuration, formatTime, clockIn as lsClockIn, clockOut as lsClockOut, getActiveEntry as lsGetActiveEntry, generateId } from "@/lib/store";
 import type { Employee, ClockEntry, SimproJob } from "@/lib/types";
 import {
   queueEntry,
@@ -218,7 +218,7 @@ export default function WorkerPage() {
     if (!selected) return;
 
     const entry: ClockEntry = {
-      id: crypto.randomUUID(),
+      id: generateId(),
       employeeId: selected.id,
       employeeName: selected.name,
       clockedInAt: new Date().toISOString(),
@@ -275,7 +275,7 @@ export default function WorkerPage() {
     if (!selected) return;
 
     const entry: ClockEntry = {
-      id: crypto.randomUUID(),
+      id: generateId(),
       employeeId: selected.id,
       employeeName: selected.name,
       clockedInAt: new Date().toISOString(),

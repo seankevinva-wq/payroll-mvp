@@ -5,12 +5,23 @@ import { DEFAULT_AWARD_RATES } from "./mock-data";
 const ENTRIES_KEY = "payroll_clock_entries";
 const RATES_KEY = "payroll_award_rates";
 
-// ---- Clock entries ----
+// ── Clock entries (localStorage fallback) ────────────────────────────────────
+// Used when Supabase is not configured. The primary path is IndexedDB →
+// /api/clock, but these functions keep the app working standalone.
 
 export function getEntries(): ClockEntry[] {
   if (typeof window === "undefined") return [];
   try {
-    return JSON.parse(localStorage.getItem(ENTRIES_KEY) || "[]");
+    const raw: Omit<ClockEntry, "jobId" | "jobName" | "note" | "syncedToSimpro">[] =
+      JSON.parse(localStorage.getItem(ENTRIES_KEY) || "[]");
+    // Backfill new fields for entries created before the schema update
+    return raw.map((e) => ({
+      jobId: null,
+      jobName: null,
+      note: null,
+      syncedToSimpro: false,
+      ...e,
+    }));
   } catch {
     return [];
   }
@@ -21,9 +32,11 @@ export function saveEntries(entries: ClockEntry[]) {
 }
 
 export function getActiveEntry(employeeId: string): ClockEntry | null {
-  return getEntries().find(
-    (e) => e.employeeId === employeeId && e.clockedOutAt === null
-  ) ?? null;
+  return (
+    getEntries().find(
+      (e) => e.employeeId === employeeId && e.clockedOutAt === null
+    ) ?? null
+  );
 }
 
 export function clockIn(
@@ -44,6 +57,10 @@ export function clockIn(
     lng,
     locationLabel,
     photoDataUrl,
+    jobId: null,
+    jobName: null,
+    note: null,
+    syncedToSimpro: false,
   };
   const entries = getEntries();
   entries.unshift(entry);
@@ -60,7 +77,7 @@ export function clockOut(entryId: string): ClockEntry | null {
   return entries[idx];
 }
 
-// ---- Award rates ----
+// ── Award rates ───────────────────────────────────────────────────────────────
 
 export function getAwardRates(): AwardRate[] {
   if (typeof window === "undefined") return DEFAULT_AWARD_RATES;
@@ -76,7 +93,7 @@ export function saveAwardRates(rates: AwardRate[]) {
   localStorage.setItem(RATES_KEY, JSON.stringify(rates));
 }
 
-// ---- Utils ----
+// ── Utils ─────────────────────────────────────────────────────────────────────
 
 export function formatDuration(start: string, end: string | null): string {
   const s = new Date(start).getTime();
